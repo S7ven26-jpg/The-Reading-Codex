@@ -38,6 +38,10 @@ export async function setStatus(bookId: ID, status: ReadingStatus): Promise<void
     const changes: Partial<ReadingProgress> = { status, lastActivityAt: now };
 
     if ((status === 'reading' || status === 'rereading') && !p.startedAt) changes.startedAt = now;
+    if ((status === 'reading' || status === 'rereading') && !p.currentSectionId && !p.lastCompletedSectionId) {
+      // Al empezar a leer, el capítulo actual es la primera sección del índice.
+      changes.currentSectionId = readingUnits(await db.sections.where('bookId').equals(bookId).toArray())[0]?.id;
+    }
 
     if (status === 'completed') {
       changes.finishedAt = now;
