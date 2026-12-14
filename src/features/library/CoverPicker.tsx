@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ImageOff, Loader2, RefreshCw } from 'lucide-react';
+import { Check, ImageOff, Loader2, RefreshCw, Search } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';
 import { useOnline, usePrefs, type BookView } from '../../hooks/useData';
 import { useAppState } from '../../app/AppState';
@@ -71,6 +71,15 @@ export function CoverPicker({ view, open, onClose }: { view: BookView; open: boo
   const [error, setError] = useState<string>();
   const [selected, setSelected] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [freeText, setFreeText] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setDraft('');
+      setFreeText('');
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,13 +88,13 @@ export function CoverPicker({ view, open, onClose }: { view: BookView; open: boo
     setError(undefined);
     setSelected(undefined);
     findCovers(
-      { title: view.book.title, author: view.authors[0], isbn: view.edition?.isbn },
+      { title: view.book.title, author: view.authors[0], isbn: view.edition?.isbn, originalTitle: view.book.originalTitle, freeText },
       { ...prefs.metadataProviders, openLibrary: true, thorough: true, signal: ctrl.signal }
     )
       .then(setList)
       .catch((e) => !ctrl.signal.aborted && setError(e instanceof Error ? e.message : 'Error al buscar'));
     return () => ctrl.abort();
-  }, [open, view.book.title, view.authors, view.edition?.isbn, prefs.metadataProviders]);
+  }, [open, view.book.title, view.book.originalTitle, view.authors, view.edition?.isbn, prefs.metadataProviders, freeText]);
 
   const chosen = list?.find((c) => c.id === selected);
 
@@ -117,6 +126,29 @@ export function CoverPicker({ view, open, onClose }: { view: BookView; open: boo
         </>
       }
     >
+      <form
+        className="row"
+        style={{ marginBottom: 'var(--space-5)' }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setFreeText(draft);
+        }}
+      >
+        <div className="search-input">
+          <Search size={18} />
+          <input
+            className="input"
+            type="search"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Buscar con otro texto: título original, ISBN, editorial…"
+            aria-label="Buscar portada con otro texto"
+          />
+        </div>
+        <button className="btn" type="submit">
+          Buscar
+        </button>
+      </form>
       {!online ? (
         <p className="muted">Sin conexión. Conéctate para buscar portadas.</p>
       ) : error ? (
@@ -130,7 +162,7 @@ export function CoverPicker({ view, open, onClose }: { view: BookView; open: boo
           <div className="glyph">
             <ImageOff />
           </div>
-          <p>No se encontraron portadas. Puedes subir una foto de tu ejemplar desde «Editar libro».</p>
+          <p>No se encontraron portadas. Prueba arriba con el título original (por ejemplo, en inglés o italiano) o el ISBN. También puedes subir una foto de tu ejemplar desde «Editar libro».</p>
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 16 }}>
@@ -175,7 +207,7 @@ export function BulkCoverDialog({ views, open, onClose }: { views: BookView[]; o
         const i = index++;
         const v = initial[i].view;
         try {
-          const found = await findCovers({ title: v.book.title, author: v.authors[0], isbn: v.edition?.isbn }, { ...prefs.metadataProviders, openLibrary: true, signal: ctrl.signal });
+          const found = await findCovers({ title: v.book.title, author: v.authors[0], isbn: v.edition?.isbn, originalTitle: v.book.originalTitle }, { ...prefs.metadataProviders, openLibrary: true, signal: ctrl.signal });
           setRows((r) => r.map((x, j) => (j === i ? { ...x, state: 'ready', candidates: found.slice(0, 6), choice: found[0]?.id } : x)));
         } catch {
           if (!ctrl.signal.aborted) setRows((r) => r.map((x, j) => (j === i ? { ...x, state: 'error' } : x)));

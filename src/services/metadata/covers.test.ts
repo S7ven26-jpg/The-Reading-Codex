@@ -29,3 +29,20 @@ describe('portadas', () => {
     await expect(setCoverFromUrl(id, 'http://ejemplo.com/a.jpg')).rejects.toThrow();
   });
 });
+
+import { searchStrategies } from './covers';
+describe('estrategias de búsqueda de portadas', () => {
+  it('prueba título+autor, búsqueda general, título original y subtítulo', () => {
+    const s = searchStrategies({ title: 'Alexandros: Las arenas de Amón', author: 'Valerio Massimo Manfredi', originalTitle: 'Le sabbie di Amon' });
+    expect(s).toEqual([
+      { title: 'Alexandros: Las arenas de Amón', author: 'Valerio Massimo Manfredi' },
+      { q: 'Alexandros: Las arenas de Amón Valerio Massimo Manfredi' },
+      { title: 'Le sabbie di Amon', author: 'Valerio Massimo Manfredi' },
+      { q: 'Las arenas de Amón Valerio Massimo Manfredi' },
+      { title: 'Alexandros: Las arenas de Amón' }
+    ]);
+  });
+  it('el texto libre sustituye a todo lo demás', () => {
+    expect(searchStrategies({ title: 'X', freeText: 'The Count of Monte Cristo' })).toEqual([{ q: 'The Count of Monte Cristo' }]);
+  });
+});

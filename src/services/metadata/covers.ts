@@ -49,20 +49,39 @@ async function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
   return res.json();
 }
 
-async function searchOpenLibrary(q: { title: string; author?: string; isbn?: string }, signal?: AbortSignal) {
-  const params = new URLSearchParams({
-    fields: 'key,title,cover_i,language,editions,editions.key,editions.title,editions.cover_i,editions.language',
-    limit: '5',
-    lang: 'es'
-  });
-  const isbn = q.isbn?.replace(/[^0-9Xx]/g, '');
-  if (isbn && isbn.length >= 10) params.set('isbn', isbn);
-  else {
-    params.set('title', q.title);
-    if (q.author) params.set('author', q.author);
-  }
-  const data = (await getJson(`https://openlibrary.org/search.json?${params}`, signal)) as { docs?: OLDoc[] };
+const OL_FIELDS = 'key,title,cover_i,language,editions,editions.key,editions.title,editions.cover_i,editions.language';
+
+async function olQuery(params: Record<string, string>, signal?: AbortSignal): Promise<CoverCandidate[]> {
+  const search = new URLSearchParams({ fields: OL_FIELDS, limit: '5', lang: 'es', ...params });
+  const data = (await getJson(`https://openlibrary.org/search.json?${search}`, signal)) as { docs?: OLDoc[] };
   return parseOpenLibrary(data);
+}
+
+/**
+ * Estrategias en cascada: muchos libros están catalogados con su título original,
+ * así que si la búsqueda exacta (título + autor) no da portadas se prueba una
+ * búsqueda general, el título original y, por último, solo el título.
+ */
+export function searchStrategies(q: { title: string; author?: string; isbn?: string; originalTitle?: string; freeText?: string }): Record<string, string>[] {
+  const out: Record<string, string>[] = [];
+  if (q.freeText?.trim()) return [{ q: q.freeText.trim() }];
+  const isbn = q.isbn?.replace(/[^0-9Xx]/g, '');
+  if (isbn && isbn.length >= 10) out.push({ isbn });
+  const shortTitle = q.title.includes(':') ? q.title.split(':').slice(1).join(':').trim() : undefined;
+  out.push(q.author ? { title: q.title, author: q.author } : { title: q.title });
+  out.push({ q: [q.title, q.author].filter(Boolean).join(' ') });
+  if (q.originalTitle) out.push(q.author ? { title: q.originalTitle, author: q.author } : { title: q.originalTitle });
+  if (shortTitle) out.push({ q: [shortTitle, q.author].filter(Boolean).join(' ') });
+  if (q.author) out.push({ title: q.title });
+  return out;
+}
+
+async function searchOpenLibrary(q: { title: string; author?: string; isbn?: string; originalTitle?: string; freeText?: string }, signal?: AbortSignal) {
+  for (const params of searchStrategies(q)) {
+    const found = await olQuery(params, signal);
+    if (found.length) return found;
+  }
+  return [];
 }
 
 /** Más ediciones de una obra (solo para el selector individual, para tener más opciones). */
@@ -90,9 +109,9 @@ async function moreOpenLibraryEditions(title: string, author: string | undefined
   });
 }
 
-async function searchGoogle(q: { title: string; author?: string; isbn?: string }, signal?: AbortSignal): Promise<CoverCandidate[]> {
+async function searchGoogle(q: { title: string; author?: string; isbn?: string; freeText?: string }, signal?: AbortSignal): Promise<CoverCandidate[]> {
   const isbn = q.isbn?.replace(/[^0-9Xx]/g, '');
-  const query = isbn && isbn.length >= 10 ? `isbn:${isbn}` : `intitle:${q.title}${q.author ? ` inauthor:${q.author}` : ''}`;
+  const query = q.freeText?.trim() || (isbn && isbn.length >= 10 ? `isbn:${isbn}` : `intitle:${q.title}${q.author ? ` inauthor:${q.author}` : ''}`);
   const params = new URLSearchParams({ q: query, maxResults: '10', printType: 'books', langRestrict: 'es' });
   const data = (await getJson(`https://www.googleapis.com/books/v1/volumes?${params}`, signal)) as {
     items?: { id: string; volumeInfo: { title?: string; language?: string; imageLinks?: Record<string, string> } }[];
@@ -113,13 +132,13 @@ async function searchGoogle(q: { title: string; author?: string; isbn?: string }
 }
 
 export async function findCovers(
-  q: { title: string; author?: string; isbn?: string },
+  q: { title: string; author?: string; isbn?: string; originalTitle?: string; freeText?: string },
   opts: { openLibrary: boolean; googleBooks: boolean; thorough?: boolean; signal?: AbortSignal }
 ): Promise<CoverCandidate[]> {
   const tasks: Promise<CoverCandidate[]>[] = [];
   if (opts.openLibrary) {
     tasks.push(searchOpenLibrary(q, opts.signal));
-    if (opts.thorough) tasks.push(moreOpenLibraryEditions(q.title, q.author, opts.signal));
+    if (opts.thorough && !q.freeText) tasks.push(moreOpenLibraryEditions(q.title, q.author, opts.signal));
   }
   if (opts.googleBooks) tasks.push(searchGoogle(q, opts.signal));
   const settled = await Promise.allSettled(tasks);
