@@ -1,0 +1,224 @@
+/* ─────────────────────────────────────────────────────────────
+   The Reading Codex — design tokens y temas
+   Cada tema redefine las mismas variables semánticas.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  /* Tipografía */
+  --font-display: 'Cinzel', 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-title: 'Cormorant Garamond', 'Lora', Georgia, serif;
+  --font-editorial: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --font-scale: 1;
+  --text-xs: calc(0.75rem * var(--font-scale));
+  --text-sm: calc(0.8125rem * var(--font-scale));
+  --text-md: calc(0.9375rem * var(--font-scale));
+  --text-lg: calc(1.0625rem * var(--font-scale));
+  --text-xl: calc(1.375rem * var(--font-scale));
+  --text-2xl: calc(1.75rem * var(--font-scale));
+  --text-3xl: calc(2.25rem * var(--font-scale));
+
+  /* Espaciado (escala de 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Formas */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  /* Movimiento */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --dur-slow: 420ms;
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 72px;
+  --bottom-nav-h: 64px;
+  --content-max: 1180px;
+  --touch: 44px;
+
+  /* Paleta base (Dark Academia) */
+  --c-bg: #101210;
+  --c-bg-2: #191c19;
+  --c-surface: #222620;
+  --c-surface-2: #2a2f28;
+  --c-border: rgba(198, 166, 107, 0.16);
+  --c-border-strong: rgba(198, 166, 107, 0.34);
+  --c-gold: #c6a66b;
+  --c-gold-soft: rgba(198, 166, 107, 0.14);
+  --c-parchment: #e8dfc8;
+  --c-olive: #68765a;
+  --c-burgundy: #713e46;
+  --c-text: #f1eee5;
+  --c-text-2: #a5a89f;
+  --c-text-3: #7d8078;
+  --c-on-accent: #17150f;
+  --c-accent: var(--c-gold);
+  --c-success: #8fa577;
+  --c-warning: #d1a95b;
+  --c-danger: #c66b6b;
+  --c-focus: #e8c987;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --glow: 0 0 0 1px var(--c-border), 0 10px 30px rgba(0, 0, 0, 0.35);
+
+  --texture-opacity: 0.05;
+  --bg-image: radial-gradient(1200px 600px at 10% -10%, rgba(198, 166, 107, 0.07), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(113, 62, 70, 0.1), transparent 60%);
+
+  color-scheme: dark;
+}
+
+[data-theme='epic-fantasy'] {
+  --c-bg: #0d0f14;
+  --c-bg-2: #141824;
+  --c-surface: #1b2030;
+  --c-surface-2: #232a3d;
+  --c-border: rgba(214, 178, 106, 0.18);
+  --c-border-strong: rgba(214, 178, 106, 0.4);
+  --c-gold: #d6b26a;
+  --c-accent: #d6b26a;
+  --c-gold-soft: rgba(214, 178, 106, 0.15);
+  --c-burgundy: #7f2f3d;
+  --c-olive: #4f6f7d;
+  --c-text: #f2ede2;
+  --c-text-2: #a9adbb;
+  --c-text-3: #7b8091;
+  --bg-image: radial-gradient(1000px 600px at 0% 0%, rgba(80, 110, 170, 0.14), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(127, 47, 61, 0.16), transparent 60%);
+}
+
+[data-theme='minimal-reader'] {
+  --font-display: var(--font-ui);
+  --font-title: var(--font-editorial);
+  --c-bg: #141414;
+  --c-bg-2: #1a1a1a;
+  --c-surface: #202020;
+  --c-surface-2: #282828;
+  --c-border: rgba(255, 255, 255, 0.08);
+  --c-border-strong: rgba(255, 255, 255, 0.18);
+  --c-gold: #d8cfb8;
+  --c-accent: #d8cfb8;
+  --c-gold-soft: rgba(216, 207, 184, 0.1);
+  --c-text: #ececec;
+  --c-text-2: #a3a3a3;
+  --c-text-3: #767676;
+  --texture-opacity: 0;
+  --bg-image: none;
+}
+
+[data-theme='parchment'] {
+  color-scheme: light;
+  --c-bg: #efe6d0;
+  --c-bg-2: #e8dcc0;
+  --c-surface: #f7f0de;
+  --c-surface-2: #efe4c9;
+  --c-border: rgba(92, 64, 30, 0.18);
+  --c-border-strong: rgba(92, 64, 30, 0.38);
+  --c-gold: #8a6420;
+  --c-accent: #8a6420;
+  --c-gold-soft: rgba(138, 100, 32, 0.12);
+  --c-burgundy: #7a2f38;
+  --c-olive: #5d6b45;
+  --c-text: #2d2418;
+  --c-text-2: #66573f;
+  --c-text-3: #8a7a5f;
+  --c-on-accent: #fbf6ea;
+  --c-success: #4f6b35;
+  --c-warning: #8a5d12;
+  --c-danger: #9b3434;
+  --c-focus: #7a4f0a;
+  --shadow-md: 0 8px 24px rgba(70, 50, 20, 0.15), 0 2px 6px rgba(70, 50, 20, 0.1);
+  --shadow-lg: 0 24px 60px rgba(70, 50, 20, 0.25);
+  --glow: 0 0 0 1px var(--c-border), 0 10px 30px rgba(70, 50, 20, 0.12);
+  --texture-opacity: 0.09;
+  --bg-image: radial-gradient(1200px 700px at 50% -20%, rgba(255, 250, 235, 0.7), transparent 60%);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --font-display: var(--font-title);
+  --c-bg: #f6f5f1;
+  --c-bg-2: #efede7;
+  --c-surface: #ffffff;
+  --c-surface-2: #f3f1ec;
+  --c-border: rgba(20, 20, 20, 0.09);
+  --c-border-strong: rgba(20, 20, 20, 0.2);
+  --c-gold: #8c6a2c;
+  --c-accent: #8c6a2c;
+  --c-gold-soft: rgba(140, 106, 44, 0.1);
+  --c-text: #1d1d1b;
+  --c-text-2: #5e5d58;
+  --c-text-3: #8a8983;
+  --c-on-accent: #ffffff;
+  --c-success: #4d7a3a;
+  --c-warning: #8a5d12;
+  --c-danger: #b23b3b;
+  --c-focus: #8c6a2c;
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.15);
+  --glow: 0 0 0 1px var(--c-border), 0 10px 30px rgba(0, 0, 0, 0.06);
+  --texture-opacity: 0;
+  --bg-image: none;
+}
+
+[data-theme='dark'] {
+  --font-display: var(--font-title);
+  --c-bg: #121316;
+  --c-bg-2: #18191d;
+  --c-surface: #1f2025;
+  --c-surface-2: #27282e;
+  --c-border: rgba(255, 255, 255, 0.08);
+  --c-border-strong: rgba(255, 255, 255, 0.18);
+  --c-gold: #d4b67a;
+  --c-accent: #d4b67a;
+  --c-gold-soft: rgba(212, 182, 122, 0.12);
+  --c-text: #eeeef0;
+  --c-text-2: #a2a3ab;
+  --c-text-3: #74757d;
+  --texture-opacity: 0;
+  --bg-image: none;
+}
+
+[data-theme='amoled'] {
+  --c-bg: #000000;
+  --c-bg-2: #000000;
+  --c-surface: #0c0c0c;
+  --c-surface-2: #151515;
+  --c-border: rgba(198, 166, 107, 0.2);
+  --c-border-strong: rgba(198, 166, 107, 0.4);
+  --c-text: #f1eee5;
+  --c-text-2: #a5a89f;
+  --c-text-3: #74776f;
+  --texture-opacity: 0;
+  --bg-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+[data-motion='off'] {
+  --dur-fast: 0ms;
+  --dur: 0ms;
+  --dur-slow: 0ms;
+}
