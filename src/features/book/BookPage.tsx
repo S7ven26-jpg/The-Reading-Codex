@@ -37,6 +37,7 @@ import { CompleteChapterDialog, ProgressDialog } from './ProgressDialogs';
 import { IndexEditor } from './IndexEditor';
 import { AddEntityDialog, EntityCard, SpoilerShield, useAuthorizedCodex } from '../codex/shared';
 import { JournalList } from '../journal/JournalList';
+import { CoverButton } from '../library/CoverPicker';
 
 const TABS = [
   { key: '', label: 'Visión general' },
@@ -566,6 +567,7 @@ export default function BookPage() {
           >
             <Download size={18} /> Exportar
           </button>
+          <CoverButton view={view} />
         </div>
       </section>
 

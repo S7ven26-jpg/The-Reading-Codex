@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1] — 2026-12-14
+### Añadido
+- Buscador de portadas (Open Library y, opcionalmente, Google Books) con prioridad a ediciones en español: individual desde la ficha del libro («Portada») y masivo desde la biblioteca («Buscar portadas»). Guarda copia local para uso sin conexión cuando el servidor lo permite.
+### Corregido
+- Al marcar un libro como «Leyendo» se selecciona el primer capítulo como actual.
+
 ## [0.2.0] — 2026-12-14 · Nuevo sistema de diseño
 
 ### Cambiado

@@ -318,3 +318,20 @@ export async function saveSections(bookId: ID, drafts: SectionDraft[]): Promise<
     });
   });
 }
+
+/**
+ * Asigna una portada desde una URL (p. ej. Open Library). Si se pudo descargar la
+ * imagen, se guarda también una copia local para que funcione sin conexión.
+ */
+export async function setCoverFromUrl(bookId: ID, url: string, downloaded?: Blob): Promise<void> {
+  if (!/^https:\/\//i.test(url)) throw new ValidationError('La URL de portada debe empezar por https://');
+  const prepared = downloaded ? await prepareImage(downloaded).catch(() => undefined) : undefined;
+  await db.transaction('rw', [db.books, db.blobs, db.history], async () => {
+    const book = await db.books.get(bookId);
+    if (!book) throw new Error('El libro no existe');
+    if (book.coverBlobId) await db.blobs.delete(book.coverBlobId);
+    const coverBlobId = prepared ? await addBlob(prepared, { isDemo: book.isDemo, source: url }) : undefined;
+    await db.books.put(bump(book, { coverUrl: url, coverBlobId }));
+    await logChange('books', bookId, 'update', { summary: `Portada actualizada: ${book.title}`, isDemo: book.isDemo });
+  });
+}

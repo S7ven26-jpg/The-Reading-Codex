@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, LayoutGrid, Library, List, Plus, Rows3, Search } from 'lucide-react';
+import { Heart, ImagePlus, LayoutGrid, Library, List, Plus, Rows3, Search } from 'lucide-react';
 import { useLibrary, usePrefs, type BookView } from '../../hooks/useData';
 import { BookCover, DemoBadge, EmptyState, PageHeader, ProgressBar, Segmented, Skeleton, StarRating, coverGradient } from '../../components/ui';
 import { GENRE_LABEL, STATUS_LABEL, STATUS_ORDER } from '../../domain/labels';
 import type { GenreKey, ReadingStatus } from '../../domain/types';
 import { normalizeKey } from '../../domain/util';
 import { updatePrefs } from '../../repositories/preferences';
+import { BulkCoverDialog } from './CoverPicker';
 
 type SortKey = 'activity' | 'title' | 'author' | 'added' | 'progress' | 'series';
 type StatusFilter = ReadingStatus | 'all' | 'favorite';
@@ -141,6 +142,9 @@ export default function LibraryPage() {
   const [tag, setTag] = useState('');
   const [sort, setSort] = useState<SortKey>('activity');
   const [groupBySeries, setGroupBySeries] = useState(false);
+  const [coversOpen, setCoversOpen] = useState(false);
+  const withoutCover = useMemo(() => lib.views.filter((v) => !v.book.isDemo && !v.book.coverBlobId && !v.book.coverUrl), [lib.views]);
+  const [coverQueue, setCoverQueue] = useState<BookView[]>([]);
 
   const allTags = useMemo(() => Array.from(new Set(lib.views.flatMap((v) => v.book.tags))).sort((a, b) => a.localeCompare(b, 'es')), [lib.views]);
 
@@ -188,11 +192,25 @@ export default function LibraryPage() {
         eyebrow="Mi biblioteca"
         title="Estantería"
         actions={
-          <Link to="/biblioteca/nuevo" className="btn primary">
-            <Plus size={18} /> Añadir libro
-          </Link>
+          <>
+            {withoutCover.length > 0 && (
+              <button
+                className="btn"
+                onClick={() => {
+                  setCoverQueue(withoutCover);
+                  setCoversOpen(true);
+                }}
+              >
+                <ImagePlus size={18} /> Buscar portadas ({withoutCover.length})
+              </button>
+            )}
+            <Link to="/biblioteca/nuevo" className="btn primary">
+              <Plus size={18} /> Añadir libro
+            </Link>
+          </>
         }
       />
+      <BulkCoverDialog views={coverQueue} open={coversOpen} onClose={() => setCoversOpen(false)} />
 
       {lib.loading ? (
         <Skeleton height={300} />
