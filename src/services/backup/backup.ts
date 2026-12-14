@@ -4,7 +4,7 @@ import type { ID } from '../../domain/types';
 
 export const BACKUP_FORMAT = 'the-reading-codex-backup';
 export const BACKUP_FORMAT_VERSION = 1;
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
 
 type Row = Record<string, unknown>;
@@ -71,7 +71,8 @@ export async function exportBook(bookId: ID): Promise<BackupFile> {
   if (!book) throw new Error('El libro no existe');
   const entities = await db.codexEntities.where('bookId').equals(bookId).toArray();
   const entityIds = entities.map((e) => e.id);
-  const blobIds = [book.coverBlobId, ...entities.map((e) => e.portraitBlobId)].filter(Boolean) as ID[];
+  const maps = await db.maps.where('bookId').equals(bookId).toArray();
+  const blobIds = [book.coverBlobId, ...entities.map((e) => e.portraitBlobId), ...maps.map((m) => m.imageBlobId)].filter(Boolean) as ID[];
   const tables: BackupFile['tables'] = {
     books: [book as unknown as Row],
     authors: (await db.authors.bulkGet(book.authorIds)).filter(Boolean) as unknown as Row[],
@@ -85,6 +86,8 @@ export async function exportBook(bookId: ID): Promise<BackupFile> {
     journal: (await db.journal.where('bookId').equals(bookId).toArray()) as unknown as Row[],
     codexEntities: entities as unknown as Row[],
     codexFacts: (await db.codexFacts.where('entityId').anyOf(entityIds).toArray()) as unknown as Row[],
+    maps: maps as unknown as Row[],
+    mapMarkers: (await db.mapMarkers.where('mapId').anyOf(maps.map((m) => m.id)).toArray()) as unknown as Row[],
     relationships: (await db.relationships.filter((r) => entityIds.includes(r.fromId) && entityIds.includes(r.toId)).toArray()) as unknown as Row[],
     blobs: await serializeRows('blobs', (await db.blobs.bulkGet(blobIds)).filter(Boolean) as unknown as Row[])
   };
@@ -118,7 +121,9 @@ const requiredFields: Partial<Record<BackupTable, string[]>> = {
   codexEntities: ['kind', 'name', 'discovery'],
   codexFacts: ['entityId', 'field', 'value', 'discovery'],
   relationships: ['fromId', 'toId', 'type', 'discovery'],
-  blobs: ['mime', 'data']
+  blobs: ['mime', 'data'],
+  maps: ['name', 'imageBlobId', 'discovery'],
+  mapMarkers: ['mapId', 'x', 'y', 'label', 'discovery']
 };
 
 const backupSchema = z.object({

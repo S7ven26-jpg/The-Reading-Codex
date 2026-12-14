@@ -24,8 +24,8 @@ import { BookCover, DemoBadge, EmptyState, Field, ProgressBar, Skeleton, StarRat
 import { Modal } from '../../components/ui/Modal';
 import { useLibrary, type BookView } from '../../hooks/useData';
 import { useAppState } from '../../app/AppState';
-import { CODEX_KIND_LABEL, FORMAT_LABEL, GENRE_LABEL, SECTION_KIND_LABEL, STATUS_LABEL } from '../../domain/labels';
-import type { CodexKind, ReadingStatus } from '../../domain/types';
+import { FORMAT_LABEL, GENRE_LABEL, SECTION_KIND_LABEL, STATUS_LABEL } from '../../domain/labels';
+import type { ReadingStatus } from '../../domain/types';
 import { readingUnits, sectionLabel } from '../../domain/progress';
 import { formatDate, formatDuration, formatRelative } from '../../domain/util';
 import { setRating, toggleFavorite } from '../../repositories/books';
@@ -35,14 +35,23 @@ import { exportBook } from '../../services/backup/backup';
 import { downloadText, safeFilename } from '../../services/backup/exporters';
 import { CompleteChapterDialog, ProgressDialog } from './ProgressDialogs';
 import { IndexEditor } from './IndexEditor';
-import { AddEntityDialog, EntityCard, SpoilerShield, useAuthorizedCodex } from '../codex/shared';
+import { SpoilerShield } from '../codex/shared';
+import { CharactersView } from '../codex/views/CharactersView';
+import { UniverseView } from '../codex/views/UniverseView';
+import { AtlasView } from '../codex/views/AtlasView';
+import { TimelineView } from '../codex/views/TimelineView';
+import { GraphView } from '../codex/views/GraphView';
 import { JournalList } from '../journal/JournalList';
 import { CoverButton } from '../library/CoverPicker';
 
 const TABS = [
   { key: '', label: 'Visión general' },
   { key: 'capitulos', label: 'Capítulos' },
-  { key: 'codice', label: 'Códice' },
+  { key: 'personajes', label: 'Personajes' },
+  { key: 'universo', label: 'Universo' },
+  { key: 'atlas', label: 'Atlas' },
+  { key: 'cronologia', label: 'Cronología' },
+  { key: 'relaciones', label: 'Relaciones' },
   { key: 'notas', label: 'Notas' },
   { key: 'sesiones', label: 'Sesiones' }
 ];
@@ -263,54 +272,6 @@ function Chapters({ view }: { view: BookView }) {
         </div>
       </Modal>
     </section>
-  );
-}
-
-function CodexTab({ view }: { view: BookView }) {
-  const all = useAuthorizedCodex();
-  const [open, setOpen] = useState(false);
-  const entries = useMemo(
-    () => (all ?? []).filter((v) => v.entity.bookId === view.book.id || (view.book.universeId && v.entity.universeId === view.book.universeId)),
-    [all, view.book.id, view.book.universeId]
-  );
-  const groups = useMemo(() => {
-    const m = new Map<CodexKind, typeof entries>();
-    for (const e of entries) {
-      if (!m.has(e.entity.kind)) m.set(e.entity.kind, []);
-      m.get(e.entity.kind)!.push(e);
-    }
-    return Array.from(m);
-  }, [entries]);
-
-  return (
-    <div className="stack lg">
-      <div className="row between wrap">
-        <SpoilerShield />
-        <button className="btn sm primary" onClick={() => setOpen(true)}>
-          <Plus size={14} /> Nuevo registro
-        </button>
-      </div>
-      {!all ? (
-        <Skeleton height={140} />
-      ) : entries.length === 0 ? (
-        <EmptyState icon={<BookMarked />} title="Nada descubierto todavía">
-          El Living Codex solo muestra lo que ya has descubierto según tu último capítulo completado. Añade personajes, lugares o conceptos a medida que lees.
-        </EmptyState>
-      ) : (
-        groups.map(([kind, list]) => (
-          <section key={kind} className="stack">
-            <h2 className="section-title">{CODEX_KIND_LABEL[kind]}</h2>
-            <div className="codex-grid">
-              {list.map((v) => (
-                <EntityCard key={v.entity.id} view={v} />
-              ))}
-            </div>
-          </section>
-        ))
-      )}
-      <p className="xs faint">Atlas, cronología y grafo de relaciones llegan en la Fase 2 y usarán este mismo filtro.</p>
-      <AddEntityDialog open={open} onClose={() => setOpen(false)} defaultBookId={view.book.id} />
-    </div>
   );
 }
 
@@ -581,7 +542,11 @@ export default function BookPage() {
 
       {tab === '' && <Overview view={view} />}
       {tab === 'capitulos' && <Chapters view={view} />}
-      {tab === 'codice' && <CodexTab view={view} />}
+      {tab === 'personajes' && <CharactersView bookId={id} />}
+      {(tab === 'universo' || tab === 'codice') && <UniverseView bookId={id} />}
+      {tab === 'atlas' && <AtlasView bookId={id} />}
+      {tab === 'cronologia' && <TimelineView bookId={id} />}
+      {tab === 'relaciones' && <GraphView bookId={id} />}
       {tab === 'notas' && <NotesTab view={view} />}
       {tab === 'sesiones' && <SessionsTab view={view} />}
 

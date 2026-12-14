@@ -262,7 +262,38 @@ export type CodexKind =
   | 'object'
   | 'mystery'
   | 'concept'
-  | 'technology';
+  | 'technology'
+  // Ciencia ficción
+  | 'species'
+  | 'planet'
+  | 'civilization'
+  // Misterio
+  | 'clue'
+  | 'suspect'
+  | 'evidence'
+  | 'alibi'
+  | 'hypothesis'
+  // Historia
+  | 'context'
+  // No ficción
+  | 'idea'
+  | 'definition'
+  | 'model'
+  | 'example'
+  | 'application'
+  | 'lesson';
+
+export type Importance = 'main' | 'secondary' | 'minor';
+
+/** Posición en la cronología INTERNA de la historia (independiente del orden de lectura). */
+export interface ChronoInfo {
+  /** Número para ordenar (año, día, o un índice relativo). */
+  order?: number;
+  /** Texto visible: "Año 1023", "Hace mil años", "Antes del prólogo"… */
+  label?: string;
+  /** La fecha es aproximada o deducida. */
+  approximate?: boolean;
+}
 
 export type Provenance = 'user' | 'ai-proposal' | 'import' | 'demo';
 
@@ -276,7 +307,11 @@ export interface CodexEntity extends BaseRecord {
   discovery: DiscoveryRef;
   provenance: Provenance;
   portraitBlobId?: ID;
+  /** Siempre true salvo imagen oficial aportada por el usuario: se etiqueta como interpretación artística. */
   portraitIsInterpretation?: boolean;
+  importance?: Importance;
+  /** Solo para acontecimientos. */
+  chrono?: ChronoInfo;
 }
 
 /**
@@ -291,6 +326,48 @@ export interface CodexFact extends BaseRecord {
   discovery: DiscoveryRef;
   provenance: Provenance;
   supersedesId?: ID;
+  /**
+   * Enlace a otro registro (participante de un acontecimiento, lugar donde está un
+   * personaje, organización a la que pertenece…). Solo es visible si el registro
+   * enlazado también está autorizado.
+   */
+  refEntityId?: ID;
+}
+
+/* ───────────────────────── Atlas ───────────────────────── */
+
+export interface CodexMap extends BaseRecord {
+  name: string;
+  bookId?: ID;
+  universeId?: ID;
+  imageBlobId: ID;
+  width?: number;
+  height?: number;
+  /** Cuándo puede verse el mapa (p. ej. si aparece impreso a mitad del libro). */
+  discovery: DiscoveryRef;
+  /** El mapa original muestra lugares que quizá aún no conoces: se avisa antes de mostrarlo. */
+  mayRevealFuture: boolean;
+  /** Procedencia de la imagen (editorial, dibujo propio, IA…). */
+  source?: string;
+  /** Representación aproximada/no oficial. */
+  approximate: boolean;
+}
+
+export type MarkerLayer = 'places' | 'organizations' | 'events' | 'notes';
+
+export interface MapMarker extends BaseRecord {
+  mapId: ID;
+  /** Registro del Códice representado (lugar, organización, acontecimiento…). */
+  entityId?: ID;
+  label: string;
+  /** Coordenadas relativas 0–1 sobre la imagen. */
+  x: number;
+  y: number;
+  layer: MarkerLayer;
+  note?: string;
+  /** Ubicación deducida o aproximada (se dibuja distinta). */
+  approximate: boolean;
+  discovery: DiscoveryRef;
 }
 
 export type RelationshipType =

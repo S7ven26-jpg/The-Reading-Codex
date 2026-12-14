@@ -100,7 +100,35 @@ export const CODEX_KIND_LABEL: Record<CodexKind, string> = {
   object: 'Objeto importante',
   mystery: 'Misterio',
   concept: 'Concepto',
-  technology: 'Tecnología'
+  technology: 'Tecnología',
+  species: 'Especie',
+  planet: 'Planeta',
+  civilization: 'Civilización',
+  clue: 'Pista',
+  suspect: 'Sospechoso',
+  evidence: 'Evidencia',
+  alibi: 'Coartada',
+  hypothesis: 'Hipótesis',
+  context: 'Contexto histórico',
+  idea: 'Idea principal',
+  definition: 'Definición',
+  model: 'Modelo',
+  example: 'Ejemplo',
+  application: 'Aplicación práctica',
+  lesson: 'Lección aprendida'
+};
+
+export const IMPORTANCE_LABEL = { main: 'Principal', secondary: 'Secundario', minor: 'Menor' } as const;
+
+export const MARKER_LAYER_LABEL = { places: 'Lugares', organizations: 'Organizaciones', events: 'Acontecimientos', notes: 'Notas' } as const;
+
+/** Enlaces entre registros: campo del dato → texto. */
+export const LINK_FIELD_LABEL: Record<string, string> = {
+  'located-at': 'Está en',
+  'member-of': 'Miembro de',
+  participant: 'Participante',
+  'happened-at': 'Ocurrió en',
+  related: 'Relacionado con'
 };
 
 export const RELATIONSHIP_LABEL: Record<RelationshipType, string> = {
@@ -128,7 +156,12 @@ export const FACT_FIELD_LABEL: Record<string, string> = {
   ability: 'Habilidad',
   motivation: 'Motivación',
   location: 'Localización conocida',
-  note: 'Nota'
+  note: 'Nota',
+  'located-at': 'Está en',
+  'member-of': 'Miembro de',
+  participant: 'Participante',
+  'happened-at': 'Ocurrió en',
+  related: 'Relacionado con'
 };
 
 export const THEME_LABEL: Record<ThemeId, string> = {

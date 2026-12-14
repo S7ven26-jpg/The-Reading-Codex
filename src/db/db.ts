@@ -3,6 +3,8 @@ import type {
   AIConversation,
   AIProposal,
   Author,
+  CodexMap,
+  MapMarker,
   Book,
   BookSection,
   ChangeHistoryEntry,
@@ -26,7 +28,7 @@ import type {
  * publicada; añade db.version(n + 1) con los cambios. Ver docs/DATA_MODEL.md.
  */
 export const DB_NAME = 'reading-codex';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export class CodexDB extends Dexie {
   authors!: EntityTable<Author, 'id'>;
@@ -48,10 +50,12 @@ export class CodexDB extends Dexie {
   preferences!: EntityTable<UserPreferences, 'id'>;
   aiConversations!: EntityTable<AIConversation, 'id'>;
   aiProposals!: EntityTable<AIProposal, 'id'>;
+  maps!: EntityTable<CodexMap, 'id'>;
+  mapMarkers!: EntityTable<MapMarker, 'id'>;
 
   constructor(name = DB_NAME) {
     super(name);
-    this.version(SCHEMA_VERSION).stores({
+    this.version(1).stores({
       authors: 'id, &key, isDemo',
       universes: 'id, &key, isDemo',
       series: 'id, &key, universeId, isDemo',
@@ -71,6 +75,13 @@ export class CodexDB extends Dexie {
       preferences: 'id',
       aiConversations: 'id, bookId, isDemo',
       aiProposals: 'id, bookId, status, isDemo'
+    });
+
+    // v2 — Fase 2 (Living Codex): atlas y enlaces entre registros. Solo añade; no transforma datos.
+    this.version(2).stores({
+      codexFacts: 'id, entityId, field, supersedesId, refEntityId, isDemo',
+      maps: 'id, bookId, universeId, isDemo',
+      mapMarkers: 'id, mapId, entityId, isDemo'
     });
   }
 }
@@ -97,7 +108,9 @@ export const BACKUP_TABLES = [
   'history',
   'blobs',
   'aiConversations',
-  'aiProposals'
+  'aiProposals',
+  'maps',
+  'mapMarkers'
 ] as const;
 
 export type BackupTable = (typeof BACKUP_TABLES)[number];

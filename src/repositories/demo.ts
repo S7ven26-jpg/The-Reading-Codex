@@ -4,7 +4,8 @@
  * se muestran con la etiqueta DEMO y pueden eliminarse con una sola acción.
  */
 import { db } from '../db/db';
-import type { CodexEntity, CodexFact, DiscoveryRef, ID, Relationship, VerificationStatus } from '../domain/types';
+import type { CodexEntity, CodexFact, CodexMap, DiscoveryRef, ID, MapMarker, Relationship, VerificationStatus } from '../domain/types';
+import { addBlob } from './blobs';
 import { stamp } from '../domain/util';
 import { createBook, generateChapterDrafts, saveSections } from './books';
 import { createEntry } from './journal';
@@ -121,7 +122,60 @@ export async function seedDemo(): Promise<void> {
     rel(odran, nerea, 'alliance', ref(sec(6), { level: 3 })) // bloqueada: Nerea aún no ha aparecido
   ];
 
-  await db.codexEntities.bulkAdd([iria, odran, tavo, nerea, ahogado, vigia, ceniza, faro, mareo, naufragio, sombra]);
+  // ── Fase 2: importancia, acontecimientos con cronología interna, enlaces y viajes ──
+  iria.importance = 'main';
+  odran.importance = 'main';
+  tavo.importance = 'secondary';
+  nerea.importance = 'main';
+  naufragio.chrono = { order: -12, label: 'Hace doce años', approximate: true };
+  const llegada = entity('event', 'Llegada a la Isla de Ceniza', ref(sec(3)));
+  llegada.chrono = { order: 0, label: 'Presente de la historia' };
+  const pacto = entity('event', 'El Pacto de las Mareas', ref(sec(2)));
+  pacto.chrono = { order: -300, label: 'Hace tres siglos', approximate: true };
+  const tormenta = entity('event', 'La tormenta sin viento', ref(sec(5), { level: 2 })); // futura → bloqueada
+  tormenta.chrono = { order: 1, label: 'Presente de la historia' };
+  const gremio = entity('organization', 'Gremio de Faroleros', ref(sec(1)));
+  const link = (e: CodexEntity, field: string, target: CodexEntity, discovery: DiscoveryRef): CodexFact => ({
+    ...fact(e, field, target.name, discovery),
+    refEntityId: target.id
+  });
+  facts.push(
+    link(iria, 'located-at', vigia, ref(sec(0))),
+    link(iria, 'located-at', ceniza, ref(sec(3))),
+    link(iria, 'located-at', faro, ref(sec(8), { level: 3 })), // viaje futuro: bloqueado (y el faro también)
+    link(tavo, 'located-at', vigia, ref(sec(2))),
+    link(odran, 'located-at', vigia, ref(sec(1))),
+    link(odran, 'member-of', gremio, ref(sec(1))),
+    link(naufragio, 'participant', iria, ref(sec(0))),
+    link(llegada, 'participant', iria, ref(sec(3))),
+    link(llegada, 'participant', tavo, ref(sec(3))),
+    link(llegada, 'happened-at', ceniza, ref(sec(3))),
+    link(tormenta, 'participant', nerea, ref(sec(5), { level: 2 })),
+    fact(gremio, 'description', 'Custodios de los faros del archipiélago.', ref(sec(1))),
+    fact(pacto, 'description', 'Acuerdo legendario entre los primeros isleños y el mar.', ref(sec(2)))
+  );
+
+  await db.codexEntities.bulkAdd([iria, odran, tavo, nerea, ahogado, vigia, ceniza, faro, mareo, naufragio, sombra, llegada, pacto, tormenta, gremio]);
+
+  // ── Mapa de demostración (dibujo propio, aproximado). Incluye un lugar futuro rotulado
+  //    a propósito para mostrar el aviso «este mapa puede revelar información futura».
+  const svg = demoMapSvg();
+  const imageBlobId = await addBlob({ data: new Blob([svg], { type: 'image/svg+xml' }), mime: 'image/svg+xml', width: 1600, height: 1100 }, { isDemo: true, source: 'Dibujo de demostración' });
+  const map: CodexMap = stamp(
+    { name: 'El Archipiélago de Ceniza', bookId: book1, universeId: book?.universeId, imageBlobId, width: 1600, height: 1100, discovery: { ...ref(undefined), scope: 'book-start' as const }, mayRevealFuture: true, approximate: true, source: 'Ilustración de demostración (ficticia)' },
+    true
+  );
+  await db.maps.add(map);
+  const marker = (label: string, e: CodexEntity | undefined, x: number, y: number, layer: MapMarker['layer'], discovery: DiscoveryRef, approximate = false, note?: string): MapMarker =>
+    stamp({ mapId: map.id, entityId: e?.id, label, x, y, layer, discovery, approximate, note }, true);
+  await db.mapMarkers.bulkAdd([
+    marker('Puerto Vigía', vigia, 0.24, 0.62, 'places', ref(sec(0))),
+    marker('Isla de Ceniza', ceniza, 0.62, 0.38, 'places', ref(sec(3))),
+    marker('El Faro Hundido', faro, 0.83, 0.72, 'places', ref(sec(8), { level: 3 })), // bloqueado
+    marker('Sede del Gremio', gremio, 0.3, 0.55, 'organizations', ref(sec(1))),
+    marker('Naufragio del Albatros', naufragio, 0.44, 0.74, 'events', ref(sec(0)), true, 'Lugar aproximado: el libro solo dice «frente al arrecife».'),
+    marker('Mis dudas sobre el arrecife', undefined, 0.5, 0.82, 'notes', { ...ref(sec(3)), verificationStatus: 'user-confirmed' }, false, '¿Por qué nadie pesca aquí?')
+  ]);
   await db.codexFacts.bulkAdd(facts);
   await db.relationships.bulkAdd(relationships);
 
@@ -149,9 +203,33 @@ export async function seedDemo(): Promise<void> {
 
 /** Elimina TODOS los registros de demostración, sin tocar la biblioteca personal. */
 export async function removeDemo(): Promise<void> {
-  const tables = [db.books, db.editions, db.sections, db.progress, db.progressLog, db.sessions, db.journal, db.goals, db.codexEntities, db.codexFacts, db.relationships, db.history, db.blobs, db.aiConversations, db.aiProposals, db.authors, db.series, db.universes];
+  const tables = [db.books, db.editions, db.sections, db.progress, db.progressLog, db.sessions, db.journal, db.goals, db.codexEntities, db.codexFacts, db.relationships, db.history, db.blobs, db.aiConversations, db.aiProposals, db.maps, db.mapMarkers, db.authors, db.series, db.universes];
   await db.transaction('rw', tables, async () => {
     for (const t of tables) await t.filter((r: { isDemo?: boolean }) => r.isDemo === true).delete();
   });
   await pruneOrphans();
+}
+
+/** Mapa ilustrado simple, generado en código (sin recursos externos ni derechos de terceros). */
+function demoMapSvg(): string {
+  const island = (cx: number, cy: number, r: number, seed: number) => {
+    const pts: string[] = [];
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const k = 0.78 + 0.22 * Math.sin(seed * 3.1 + i * 1.7) * Math.cos(seed + i * 0.9);
+      pts.push(`${(cx + Math.cos(a) * r * k * 1.25).toFixed(1)},${(cy + Math.sin(a) * r * k).toFixed(1)}`);
+    }
+    return `<polygon points="${pts.join(' ')}" fill="#d9c9a3" stroke="#8a7350" stroke-width="3"/>`;
+  };
+  const label = (x: number, y: number, t: string) =>
+    `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="30" fill="#4a3a22" text-anchor="middle">${t}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100">
+<defs><radialGradient id="s" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#9fc3cf"/><stop offset="1" stop-color="#5f8fa3"/></radialGradient></defs>
+<rect width="1600" height="1100" fill="url(#s)"/>
+<g opacity=".25" stroke="#fff" fill="none" stroke-width="2">${Array.from({ length: 9 }, (_, i) => `<path d="M0 ${120 + i * 110} q200 -30 400 0 t400 0 t400 0 t400 0"/>`).join('')}</g>
+${island(400, 690, 170, 1)}${island(990, 410, 150, 2)}${island(1330, 800, 95, 3)}${island(700, 250, 70, 4)}${island(1250, 220, 60, 5)}
+${label(390, 640, 'Puerto Vigía')}${label(990, 360, 'Isla de Ceniza')}${label(1330, 760, 'El Faro Hundido')}
+<g transform="translate(1460 140)" fill="#2f3b40"><circle r="46" fill="#f3ead3" stroke="#2f3b40" stroke-width="3"/><path d="M0 -38 L8 0 L0 38 L-8 0Z"/><text y="-52" font-family="Georgia, serif" font-size="22" text-anchor="middle">N</text></g>
+<text x="40" y="1070" font-family="Georgia, serif" font-size="22" fill="#1f3a44" opacity=".8">Mapa de demostración · representación aproximada</text>
+</svg>`;
 }

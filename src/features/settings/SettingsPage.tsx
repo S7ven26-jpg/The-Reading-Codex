@@ -319,7 +319,7 @@ export default function SettingsPage() {
           >
             <Trash2 size={16} /> Borrar todos mis datos
           </button>
-          <p className="xs faint">The Reading Codex no usa cookies, analítica ni servidores propios. Versión {APP_VERSION} · Fase 1 (Foundation).</p>
+          <p className="xs faint">The Reading Codex no usa cookies, analítica ni servidores propios. Versión {APP_VERSION} · Fase 2 (Living Codex).</p>
         </section>
       </div>
 

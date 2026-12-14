@@ -155,11 +155,21 @@ export async function setRating(bookId: ID, rating: number | undefined): Promise
 export async function deleteBook(bookId: ID): Promise<void> {
   await db.transaction(
     'rw',
-    [db.books, db.editions, db.sections, db.progress, db.progressLog, db.sessions, db.journal, db.codexEntities, db.codexFacts, db.relationships, db.blobs, db.history],
+    [db.books, db.editions, db.sections, db.progress, db.progressLog, db.sessions, db.journal, db.codexEntities, db.codexFacts, db.relationships, db.blobs, db.history, db.maps, db.mapMarkers],
     async () => {
       const book = await db.books.get(bookId);
       if (!book) return;
-      const entityIds = (await db.codexEntities.where('bookId').equals(bookId).toArray()).map((e) => e.id);
+      const maps = await db.maps.where('bookId').equals(bookId).toArray();
+      for (const m of maps) {
+        await db.mapMarkers.where('mapId').equals(m.id).delete();
+        await db.blobs.delete(m.imageBlobId);
+      }
+      await db.maps.bulkDelete(maps.map((m) => m.id));
+      const entities = await db.codexEntities.where('bookId').equals(bookId).toArray();
+      const entityIds = entities.map((e) => e.id);
+      await db.blobs.bulkDelete(entities.map((e) => e.portraitBlobId).filter(Boolean) as ID[]);
+      await db.codexFacts.where('refEntityId').anyOf(entityIds).delete();
+      await db.mapMarkers.where('entityId').anyOf(entityIds).delete();
       await db.codexFacts.where('entityId').anyOf(entityIds).delete();
       await db.relationships.filter((r) => entityIds.includes(r.fromId) || entityIds.includes(r.toId)).delete();
       await db.codexEntities.bulkDelete(entityIds);
