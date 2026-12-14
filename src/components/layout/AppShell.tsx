@@ -24,18 +24,19 @@ import { sessionElapsedMs } from '../../domain/progress';
 import { useNow, useOnline } from '../../hooks/useData';
 
 export function Logo({ size = 34 }: { size?: number }) {
+  // Marca: libro abierto con una estrella (el "códice"). Monocromo: hereda el color del texto.
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <defs>
-        <linearGradient id="lg-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#E2C98F" />
-          <stop offset="1" stopColor="#A9864A" />
-        </linearGradient>
-      </defs>
-      <circle cx="32" cy="32" r="30" fill="none" stroke="url(#lg-gold)" strokeWidth="1.5" opacity="0.6" />
-      <path d="M32 18c-5-4-12-5-18-4v30c6-1 13 0 18 4 5-4 12-5 18-4V14c-6-1-13 0-18 4z" fill="none" stroke="url(#lg-gold)" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M32 18v30" stroke="url(#lg-gold)" strokeWidth="2" />
-      <path d="M32 6l2 5-2 2-2-2z" fill="url(#lg-gold)" />
+      <rect width="64" height="64" rx="15" fill="currentColor" />
+      <path
+        d="M32 21.5c-4.5-3.4-10.6-4.3-16-3.4v24.6c5.4-.9 11.5 0 16 3.4 4.5-3.4 10.6-4.3 16-3.4V18.1c-5.4-.9-11.5 0-16 3.4z"
+        fill="none"
+        stroke="var(--c-bg)"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <path d="M32 21.5v24.6" stroke="var(--c-bg)" strokeWidth="2.4" />
+      <path d="M48 5.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z" fill="var(--c-accent)" />
     </svg>
   );
 }
@@ -133,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/" className="brand">
           <Logo />
           <span className="brand-text">
-            <strong>READING CODEX</strong>
+            <strong>Reading Codex</strong>
             <span>Every book opens a world</span>
           </span>
         </Link>

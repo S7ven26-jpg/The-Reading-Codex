@@ -145,9 +145,7 @@ export function BookCover({ book, authors, width, eager }: { book: Book; authors
             </div>
             <div className="rule" />
           </div>
-          <div className="a" style={{ fontSize: 9 }}>
-            ✦
-          </div>
+          <div />
         </div>
       )}
     </div>

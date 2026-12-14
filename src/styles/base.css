@@ -16,28 +16,18 @@ body {
   font-family: var(--font-ui);
   font-size: var(--text-md);
   line-height: 1.5;
+  letter-spacing: -0.011em;
   color: var(--c-text);
-  background-color: var(--c-bg);
-  background-image: var(--bg-image);
-  background-attachment: fixed;
+  background: var(--c-bg);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'kern';
   overflow-x: hidden;
-}
-
-/* Textura de papel muy sutil (SVG en línea, sin peticiones externas) */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: var(--texture-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.95 0 0 0 0 0.85 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
 #root {
   position: relative;
-  z-index: 1;
 }
 
 h1,
@@ -45,9 +35,11 @@ h2,
 h3,
 h4 {
   margin: 0;
+  font-family: var(--font-title);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  color: var(--c-text);
 }
 
 p {
@@ -75,21 +67,22 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
 }
 
 button {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
   outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
 
 ::selection {
   background: var(--c-gold-soft);
-  color: var(--c-text);
 }
 
 .sr-only {
@@ -108,11 +101,11 @@ button {
   position: absolute;
   left: var(--space-4);
   top: -100px;
-  z-index: 100;
+  z-index: var(--z-banner);
   padding: var(--space-2) var(--space-4);
   background: var(--c-accent);
   color: var(--c-on-accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
 }
 .skip-link:focus {
   top: var(--space-4);
@@ -133,15 +126,18 @@ button {
 }
 .editorial {
   font-family: var(--font-editorial);
+  font-size: calc(var(--text-md) * 1.05);
   line-height: 1.7;
+  letter-spacing: 0;
 }
 .display {
   font-family: var(--font-display);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-tight);
 }
 .title-serif {
   font-family: var(--font-title);
   font-weight: 600;
+  letter-spacing: var(--tracking-display);
 }
 .row {
   display: flex;
@@ -185,7 +181,7 @@ button {
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -206,6 +202,11 @@ button {
     opacity: 1;
   }
   50% {
-    opacity: 0.45;
+    opacity: 0.4;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }

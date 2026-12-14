@@ -283,7 +283,8 @@ export default function LibraryPage() {
               {personal.length > 0 && <Results views={personal} mode={prefs.libraryView} groupBySeries={groupBySeries} />}
               {demo.length > 0 && (
                 <section className="stack">
-                  <div className="ornament xs">DEMOSTRACIÓN</div>
+                  <hr className="divider" style={{ margin: 0 }} />
+                  <h2 className="section-title">Demostración</h2>
                   <p className="small faint">Libros ficticios para explorar la app. No forman parte de tu biblioteca. Puedes ocultarlos o eliminarlos en Configuración.</p>
                   <Results views={demo} mode={prefs.libraryView} groupBySeries={false} />
                 </section>

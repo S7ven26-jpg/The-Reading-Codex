@@ -14,14 +14,20 @@ import { analyzeBackup, APP_VERSION, deleteAllData, exportAll, restoreBackup, ty
 import { booksCsv, downloadText, journalToMarkdown, sessionsCsv } from '../../services/backup/exporters';
 
 const SWATCH: Record<ThemeId, [string, string]> = {
-  'dark-academia': ['#101210', '#C6A66B'],
-  'epic-fantasy': ['#141824', '#D6B26A'],
-  'minimal-reader': ['#1a1a1a', '#d8cfb8'],
-  parchment: ['#efe6d0', '#8a6420'],
-  light: ['#f6f5f1', '#8c6a2c'],
-  dark: ['#18191d', '#d4b67a'],
-  amoled: ['#000000', '#C6A66B']
+  auto: ['linear-gradient(135deg, #f5f5f7 50%, #1c1c1e 50%)', '#0071e3'],
+  light: ['#f5f5f7', '#0071e3'],
+  dark: ['#1c1c1e', '#2997ff'],
+  amoled: ['#000000', '#2997ff'],
+  'dark-academia': ['#1b1e1a', '#c6a66b'],
+  'epic-fantasy': ['#161a26', '#d6b26a'],
+  'minimal-reader': ['#1f1f1f', '#e4dccb'],
+  parchment: ['#faf6ec', '#8a5a12']
 };
+
+const THEME_GROUPS: { title: string; hint: string; themes: ThemeId[] }[] = [
+  { title: 'Apariencia', hint: 'Automático sigue el modo claro u oscuro de tu dispositivo.', themes: ['auto', 'light', 'dark', 'amoled'] },
+  { title: 'Temas de lectura', hint: 'Paletas cálidas con titulares editoriales.', themes: ['dark-academia', 'epic-fantasy', 'minimal-reader', 'parchment'] }
+];
 
 function StorageInfo() {
   const [estimate, setEstimate] = useState<{ usage?: number; quota?: number }>();
@@ -122,21 +128,29 @@ export default function SettingsPage() {
               <Palette size={14} style={{ verticalAlign: '-2px' }} /> Apariencia
             </h2>
           </div>
-          <div className="theme-grid" role="radiogroup" aria-label="Tema visual">
-            {(Object.keys(THEME_LABEL) as ThemeId[]).map((t) => (
-              <button
-                key={t}
-                role="radio"
-                aria-checked={prefs.theme === t}
-                className="quick-action"
-                style={prefs.theme === t ? { borderColor: 'var(--c-accent)', boxShadow: '0 0 0 1px var(--c-accent)' } : undefined}
-                onClick={() => updatePrefs({ theme: t })}
-              >
-                <span aria-hidden style={{ width: 28, height: 28, borderRadius: 8, background: SWATCH[t][0], border: `2px solid ${SWATCH[t][1]}`, flex: 'none' }} />
-                {THEME_LABEL[t]}
-              </button>
-            ))}
-          </div>
+          {THEME_GROUPS.map((group) => (
+            <div key={group.title} className="stack" style={{ gap: 'var(--space-2)' }}>
+              <div>
+                <div className="small" style={{ fontWeight: 600 }}>
+                  {group.title}
+                </div>
+                <div className="xs faint">{group.hint}</div>
+              </div>
+              <div className="theme-grid" role="radiogroup" aria-label={group.title}>
+                {group.themes.map((t) => (
+                  <button key={t} role="radio" aria-checked={prefs.theme === t} className="quick-action theme-option" onClick={() => updatePrefs({ theme: t })}>
+                    <span
+                      aria-hidden
+                      style={{ width: 30, height: 30, borderRadius: 9, background: SWATCH[t][0], boxShadow: `inset 0 0 0 1px rgba(128,128,128,.35)`, flex: 'none', position: 'relative' }}
+                    >
+                      <span style={{ position: 'absolute', right: -3, bottom: -3, width: 12, height: 12, borderRadius: 6, background: SWATCH[t][1], boxShadow: '0 0 0 2px var(--c-surface)' }} />
+                    </span>
+                    {THEME_LABEL[t]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
           <div className="form-grid">
             <div className="field">
               <label htmlFor="font-scale">Tamaño de texto · {Math.round(prefs.fontScale * 100)}%</label>
@@ -208,7 +222,7 @@ export default function SettingsPage() {
             Buscar también en Google Books (sin clave, con límites de uso)
           </label>
           <p className="xs faint">Solo se envía el texto que buscas. Puedes desactivar ambos y añadir libros a mano.</p>
-          <div className="ornament">✦</div>
+          <hr className="divider" style={{ margin: 'var(--space-2) 0' }} />
           <label className="checkbox">
             <input type="checkbox" checked={prefs.showDemo} onChange={(e) => updatePrefs({ showDemo: e.target.checked })} />
             Mostrar datos de demostración
@@ -246,7 +260,7 @@ export default function SettingsPage() {
             </span>
           </div>
           <StorageInfo />
-          <div className="ornament">✦</div>
+          <hr className="divider" style={{ margin: 'var(--space-2) 0' }} />
           <label className="checkbox small">
             <input type="checkbox" checked={includeDemo} onChange={(e) => setIncludeDemo(e.target.checked)} /> Incluir datos de demostración en el backup
           </label>
@@ -288,7 +302,7 @@ export default function SettingsPage() {
               <Download size={16} /> Sesiones (CSV)
             </button>
           </div>
-          <div className="ornament">✦</div>
+          <hr className="divider" style={{ margin: 'var(--space-2) 0' }} />
           <button
             className="btn danger"
             style={{ alignSelf: 'flex-start' }}

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0] — 2026-12-14 · Nuevo sistema de diseño
+
+### Cambiado
+- Sistema de diseño premium de inspiración Apple: tokens centralizados, tipografía del sistema con tracking ajustado, acento único, sombras suaves, sin bordes ni ornamentos innecesarios.
+- Nuevo tema **Automático** (claro/oscuro según el sistema) como predeterminado; temas Claro, Oscuro y AMOLED rediseñados. Los temas de lectura (Dark Academia, Epic Fantasy, Minimal Reader, Pergamino) se conservan con el nuevo lenguaje.
+- Dashboard en bento con métricas grandes (racha, objetivo).
+- Navegación inferior flotante y barra superior de detalle con efecto cristal; pestañas como control segmentado.
+- Nuevo icono de la app y logotipo monocromo.
+- Se eliminan las fuentes Cinzel y Cormorant (la interfaz usa la fuente del sistema; Lora se mantiene para lectura).
+
+### Sin cambios
+- Funcionalidades, datos guardados, esquema de base de datos y motor anti-spoilers.
+
 ## [0.1.0] — 2026-12-13 · Fase 1 Foundation
 
 ### Añadido

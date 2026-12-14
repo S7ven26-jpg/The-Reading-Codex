@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BookMarked,
+  Flame,
+  Target,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -49,7 +51,7 @@ function ContinueReading({ view }: { view: BookView }) {
   const remaining = estimateRemainingMs(view.progress, view.edition, sessions);
 
   return (
-    <section className="card" aria-labelledby="continue-title">
+    <section className="card b-8 row-2" aria-labelledby="continue-title">
       <div className="card-title">
         <h2 id="continue-title">Continuar leyendo</h2>
         {view.book.isDemo && <DemoBadge />}
@@ -128,58 +130,120 @@ function ContinueReading({ view }: { view: BookView }) {
   );
 }
 
-function Summary() {
+/** Cifras personales calculadas solo con registros reales (sin demo). */
+function useSummary() {
   const data = useLiveQuery(async () => {
     const [progress, log, sessions, goals] = await Promise.all([db.progress.toArray(), db.progressLog.toArray(), db.sessions.toArray(), db.goals.toArray()]);
     return { progress: withoutDemo(progress), log: withoutDemo(log), sessions: withoutDemo(sessions), goals: withoutDemo(goals) };
   }, []);
-  if (!data) return <Skeleton height={140} />;
+  return useMemo(() => {
+    if (!data) return undefined;
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const days = activityDays(data.log, data.sessions);
+    const annual = data.goals.find((g) => g.year === year && g.month == null && g.metric === 'books');
+    return {
+      year,
+      monthName: new Intl.DateTimeFormat('es', { month: 'long' }).format(now),
+      completed: data.progress.filter((p) => p.status === 'completed').length,
+      inProgress: data.progress.filter((p) => p.status === 'reading' || p.status === 'rereading').length,
+      pending: data.progress.filter((p) => p.status === 'pending').length,
+      pages: data.log.reduce((a, e) => a + e.pagesDelta, 0),
+      pagesThisMonth: data.log
+        .filter((e) => new Date(e.at).getFullYear() === year && new Date(e.at).getMonth() === month)
+        .reduce((a, e) => a + e.pagesDelta, 0),
+      ms: data.sessions.filter((s) => s.state === 'finished').reduce((a, s) => a + s.activeMs, 0),
+      streak: currentStreak(new Set(days.keys())),
+      annual,
+      annualDone: annual ? goalProgress(annual, data) : 0
+    };
+  }, [data]);
+}
 
-  const year = new Date().getFullYear();
-  const month = new Date().getMonth();
-  const days = activityDays(data.log, data.sessions);
-  const pages = data.log.reduce((a, e) => a + e.pagesDelta, 0);
-  const pagesThisMonth = data.log.filter((e) => new Date(e.at).getFullYear() === year && new Date(e.at).getMonth() === month).reduce((a, e) => a + e.pagesDelta, 0);
-  const ms = data.sessions.filter((s) => s.state === 'finished').reduce((a, s) => a + s.activeMs, 0);
-  const annual = data.goals.find((g) => g.year === year && g.month == null && g.metric === 'books');
-  const annualDone = annual ? goalProgress(annual, data) : 0;
+type Summary = NonNullable<ReturnType<typeof useSummary>>;
 
-  const stats = [
-    { label: 'Completados', value: data.progress.filter((p) => p.status === 'completed').length },
-    { label: 'En progreso', value: data.progress.filter((p) => p.status === 'reading' || p.status === 'rereading').length },
-    { label: 'Pendientes', value: data.progress.filter((p) => p.status === 'pending').length },
-    { label: 'Páginas leídas', value: pages.toLocaleString('es') },
-    { label: 'Tiempo de lectura', value: ms ? formatDuration(ms) : '0 min' },
-    { label: 'Racha actual', value: `${currentStreak(new Set(days.keys()))} d` },
-    { label: `Páginas en ${new Intl.DateTimeFormat('es', { month: 'long' }).format(new Date())}`, value: pagesThisMonth.toLocaleString('es') },
-    { label: `Objetivo ${year}`, value: annual ? `${annualDone}/${annual.target}` : '—' }
-  ];
-
+function StreakCard({ s }: { s?: Summary }) {
   return (
-    <section className="card" aria-labelledby="summary-title">
+    <section className="card metric b-4 b-half" aria-label="Racha de lectura">
+      <div className="metric-label">
+        <Flame size={16} /> Racha actual
+      </div>
+      {s ? (
+        <>
+          <div className="metric-value">
+            {s.streak}
+            <small>{s.streak === 1 ? 'día' : 'días'}</small>
+          </div>
+          <div className="metric-sub">{s.streak > 0 ? 'Sigue así: lee algo hoy para mantenerla.' : 'Registra lectura para empezar una racha.'}</div>
+        </>
+      ) : (
+        <Skeleton height={60} />
+      )}
+    </section>
+  );
+}
+
+function GoalCard({ s }: { s?: Summary }) {
+  return (
+    <section className="card metric b-4 b-half" aria-label="Objetivo anual">
+      <div className="metric-label">
+        <Target size={16} /> {s?.annual ? `Objetivo ${s.year}` : `Páginas en ${s?.monthName ?? ''}`}
+      </div>
+      {!s ? (
+        <Skeleton height={60} />
+      ) : s.annual ? (
+        <>
+          <div className="metric-value">
+            {s.annualDone}
+            <small>de {s.annual.target} libros</small>
+          </div>
+          <ProgressBar value={(s.annualDone / s.annual.target) * 100} label="Objetivo anual" />
+        </>
+      ) : (
+        <>
+          <div className="metric-value">{s.pagesThisMonth.toLocaleString('es')}</div>
+          <div className="metric-sub">
+            <Link to="/estadisticas">Define un objetivo anual</Link>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function SummaryCard({ s }: { s?: Summary }) {
+  const stats = s
+    ? [
+        { label: 'Completados', value: s.completed },
+        { label: 'En progreso', value: s.inProgress },
+        { label: 'Pendientes', value: s.pending },
+        { label: 'Páginas leídas', value: s.pages.toLocaleString('es') },
+        { label: 'Tiempo de lectura', value: s.ms ? formatDuration(s.ms) : '0 min' },
+        { label: `Páginas en ${s.monthName}`, value: s.pagesThisMonth.toLocaleString('es') }
+      ]
+    : [];
+  return (
+    <section className="card b-7" aria-labelledby="summary-title">
       <div className="card-title">
         <h2 id="summary-title">Resumen personal</h2>
-        <Link to="/estadisticas" className="small">
-          Ver estadísticas
-        </Link>
+        <Link to="/estadisticas">Ver estadísticas ›</Link>
       </div>
-      <div className="grid stats">
-        {stats.map((s) => (
-          <div className="stat" key={s.label}>
-            <div className="value">{s.value}</div>
-            <div className="label">{s.label}</div>
-          </div>
-        ))}
-      </div>
-      {annual ? (
-        <div style={{ marginTop: 'var(--space-4)' }}>
-          <ProgressBar value={(annualDone / annual.target) * 100} label="Objetivo anual" />
-        </div>
+      {!s ? (
+        <Skeleton height={140} />
       ) : (
-        <p className="small faint" style={{ marginTop: 'var(--space-3)' }}>
-          Sin objetivo anual. <Link to="/estadisticas">Configúralo</Link>. Las cifras excluyen siempre los datos de demostración.
-        </p>
+        <div className="grid stats">
+          {stats.map((x) => (
+            <div className="stat" key={x.label}>
+              <div className="value">{x.value}</div>
+              <div className="label">{x.label}</div>
+            </div>
+          ))}
+        </div>
       )}
+      <p className="xs faint" style={{ marginTop: 'var(--space-4)' }}>
+        Calculado con tus registros reales. Los datos de demostración nunca se incluyen.
+      </p>
     </section>
   );
 }
@@ -208,7 +272,7 @@ function RecentActivity({ showDemo }: { showDemo: boolean }) {
   const visible = (items ?? []).filter((i) => showDemo || !i.demo).slice(0, 7);
 
   return (
-    <section className="card" aria-labelledby="activity-title">
+    <section className="card b-5" aria-labelledby="activity-title">
       <div className="card-title">
         <h2 id="activity-title">Actividad reciente</h2>
       </div>
@@ -318,18 +382,25 @@ function Welcome() {
 export function Dashboard() {
   const lib = useLibrary();
   const prefs = usePrefs();
+  const summary = useSummary();
   const current = useMemo(() => pickCurrent(lib.views, prefs.showDemo), [lib.views, prefs.showDemo]);
   const greeting = useMemo(() => {
     const h = new Date().getHours();
     return h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
   }, []);
+  const today = useMemo(() => {
+    const t = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }, []);
 
   return (
     <div className="stack lg">
-      <header className="page-header" style={{ marginBottom: 0 }}>
-        <div className="stack" style={{ gap: 6 }}>
-          <div className="eyebrow">{greeting}</div>
-          <h1>Tu biblioteca</h1>
+      <header className="page-header greeting" style={{ marginBottom: 'var(--space-4)' }}>
+        <div className="stack" style={{ gap: 'var(--space-2)' }}>
+          <div className="eyebrow">
+            {today}
+          </div>
+          <h1>{greeting}.</h1>
         </div>
         <div className="row">
           <Link to="/buscar" className="icon-btn" aria-label="Búsqueda global">
@@ -342,36 +413,38 @@ export function Dashboard() {
       </header>
 
       {lib.loading ? (
-        <Skeleton height={260} />
+        <Skeleton height={320} />
       ) : lib.views.length === 0 ? (
         <Welcome />
-      ) : current ? (
-        <ContinueReading view={current} />
       ) : (
-        <section className="card">
-          <EmptyState
-            icon={<BookOpen />}
-            title="Ningún libro en curso"
-            action={
-              <Link to="/biblioteca" className="btn">
-                Elegir un libro
-              </Link>
-            }
-          >
-            Elige un libro de tu biblioteca y márcalo como «Leyendo» para verlo aquí.
-          </EmptyState>
-        </section>
+        <div className="bento">
+          {current ? (
+            <ContinueReading view={current} />
+          ) : (
+            <section className="card b-8 row-2">
+              <EmptyState
+                icon={<BookOpen />}
+                title="Ningún libro en curso"
+                action={
+                  <Link to="/biblioteca" className="btn primary">
+                    Elegir un libro
+                  </Link>
+                }
+              >
+                Elige un libro de tu biblioteca y márcalo como «Leyendo» para verlo aquí.
+              </EmptyState>
+            </section>
+          )}
+          <StreakCard s={summary} />
+          <GoalCard s={summary} />
+          <QuickActions current={current} />
+          <SummaryCard s={summary} />
+          <RecentActivity showDemo={prefs.showDemo} />
+        </div>
       )}
 
-      {lib.views.length > 0 && <QuickActions current={current} />}
-
-      <div className="grid cols-2">
-        <Summary />
-        <RecentActivity showDemo={prefs.showDemo} />
-      </div>
-
       <p className="xs faint" style={{ textAlign: 'center' }}>
-        <Clock size={12} style={{ verticalAlign: '-2px' }} /> Datos guardados localmente en este navegador.
+        <Clock size={12} style={{ verticalAlign: '-2px' }} /> Tus datos se guardan solo en este dispositivo.
       </p>
     </div>
   );

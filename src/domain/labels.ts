@@ -132,6 +132,7 @@ export const FACT_FIELD_LABEL: Record<string, string> = {
 };
 
 export const THEME_LABEL: Record<ThemeId, string> = {
+  auto: 'Automático',
   'dark-academia': 'Dark Academia',
   'epic-fantasy': 'Epic Fantasy',
   'minimal-reader': 'Minimal Reader',

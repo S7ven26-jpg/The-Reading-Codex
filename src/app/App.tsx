@@ -33,9 +33,19 @@ function ThemeSync() {
     if (prefs.reducedMotion === 'system') delete root.dataset.motion;
     else root.dataset.motion = prefs.reducedMotion;
     root.lang = prefs.language;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const bg = getComputedStyle(root).getPropertyValue('--c-bg').trim();
-    if (meta && bg) meta.setAttribute('content', bg);
+    // Color de la barra del navegador/sistema: se actualiza también si cambia el modo del sistema.
+    const syncMeta = () => {
+      const bg = getComputedStyle(root).getPropertyValue('--c-bg').trim();
+      if (!bg) return;
+      document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+        meta.removeAttribute('media');
+        meta.setAttribute('content', bg);
+      });
+    };
+    syncMeta();
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    mq?.addEventListener?.('change', syncMeta);
+    return () => mq?.removeEventListener?.('change', syncMeta);
   }, [prefs.theme, prefs.fontScale, prefs.reducedMotion, prefs.language]);
   return null;
 }

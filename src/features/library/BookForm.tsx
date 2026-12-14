@@ -349,7 +349,7 @@ export function BookForm(props: {
             {(id) => (
               <select id={id} className="select" value={v.themeId} onChange={(e) => set('themeId', e.target.value as ThemeId | '')}>
                 <option value="">El tema general</option>
-                {Object.entries(THEME_LABEL).map(([k, l]) => (
+                {Object.entries(THEME_LABEL).filter(([k]) => k !== 'auto').map(([k, l]) => (
                   <option key={k} value={k}>
                     {l}
                   </option>

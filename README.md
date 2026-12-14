@@ -4,7 +4,7 @@
 
 Biblioteca personal de lectura: progreso por capítulo, diario, Living Codex con protección contra spoilers integrada en el modelo de datos y un compañero de IA que no revela lo que aún no has leído.
 
-**Estado actual: Fase 1 — Foundation (v0.1.0).** Ver [ROADMAP.md](ROADMAP.md).
+**Estado actual: Fase 1 — Foundation (v0.2.0, nuevo sistema de diseño — ver [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)).** Ver [ROADMAP.md](ROADMAP.md).
 
 ## Qué funciona hoy
 

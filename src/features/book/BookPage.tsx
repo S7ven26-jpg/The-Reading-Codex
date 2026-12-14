@@ -59,9 +59,7 @@ function Overview({ view }: { view: BookView }) {
         {b.synopsis ? <p className="editorial pre-wrap">{b.synopsis}</p> : <p className="muted small">Sin sinopsis. Puedes añadir una (sin spoilers) editando el libro.</p>}
         {b.notes && (
           <>
-            <div className="ornament" style={{ margin: 'var(--space-5) 0' }}>
-              ✦
-            </div>
+            <hr className="divider" />
             <p className="small muted pre-wrap">{b.notes}</p>
           </>
         )}

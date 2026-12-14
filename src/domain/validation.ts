@@ -54,7 +54,7 @@ export const bookInputSchema = z.object({
   notes: optionalTrimmed,
   favorite: z.boolean(),
   themeId: z
-    .enum(['dark-academia', 'epic-fantasy', 'minimal-reader', 'parchment', 'light', 'dark', 'amoled'])
+    .enum(['auto', 'dark-academia', 'epic-fantasy', 'minimal-reader', 'parchment', 'light', 'dark', 'amoled'])
     .optional(),
   coverUrl: z
     .string()

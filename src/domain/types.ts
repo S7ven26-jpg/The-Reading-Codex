@@ -325,6 +325,7 @@ export interface ReadingGoal extends BaseRecord {
 }
 
 export type ThemeId =
+  | 'auto'
   | 'dark-academia'
   | 'epic-fantasy'
   | 'minimal-reader'
@@ -335,6 +336,8 @@ export type ThemeId =
 
 export interface UserPreferences {
   id: 'prefs';
+  /** Versión del sistema de diseño con la que se guardaron las preferencias. */
+  designVersion?: number;
   theme: ThemeId;
   fontScale: number; // 0.9 – 1.3
   reducedMotion: 'system' | 'on' | 'off';
