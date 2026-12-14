@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Base IndexedDB `reading-codex`, versión de esquema **1** (`src/db/db.ts`). Tipos en `src/domain/types.ts`.
+Base IndexedDB `reading-codex`, versión de esquema **2** (`src/db/db.ts`). Tipos en `src/domain/types.ts`.
 
 ## Campos comunes (`BaseRecord`)
 
@@ -20,14 +20,20 @@ Base IndexedDB `reading-codex`, versión de esquema **1** (`src/db/db.ts`). Tipo
 | `journal` | Diario (`type`, `body`, `authorship` user/ai, sección, etiquetas) | `bookId`, `type`, `*tags` |
 | `goals` | Objetivos anuales/mensuales (libros, páginas, minutos) | `[year+month]` |
 | `codexEntities` | Registros del Living Codex con `discovery` | `kind`, `bookId` |
-| `codexFacts` | Hechos atómicos versionados (`supersedesId`) con `discovery` y `provenance` | `entityId` |
+| `codexFacts` | Hechos atómicos versionados (`supersedesId`) con `discovery`, `provenance` y enlace opcional `refEntityId` | `entityId`, `refEntityId` |
+| `maps` | Mapas (imagen en `blobs`, `discovery`, `mayRevealFuture`, `approximate`, procedencia) | `bookId` |
+| `mapMarkers` | Marcadores con coordenadas relativas 0–1, capa, `entityId` opcional, `approximate`, `discovery` | `mapId`, `entityId` |
 | `relationships` | Relaciones tipadas con `discovery` | `fromId`, `toId` |
 | `history` | Historial de cambios con instantánea previa | `table`, `recordId`, `at` |
 | `blobs` | Portadas/retratos/mapas como Blob | — |
 | `preferences` | Preferencias (`id = 'prefs'`) | — |
 | `aiConversations`, `aiProposals` | Reservadas para Fases 3–4 | — |
 
-Correspondencia con las entidades del documento maestro: `Character/Location/Organization/Artifact/Concept/MagicSystem/Event` se representan como `codexEntities.kind` (16 categorías) + `codexFacts`; `CharacterFact` = `codexFacts`; `Quote` = entrada de diario `type: 'quote'`; `Theory` = entrada `type: 'theory'` (tabla propia con evidencias en la Fase 3); `Map`/`MapMarker`/`Flashcard` se añadirán como migración en las Fases 2–3.
+Correspondencia con las entidades del documento maestro: `Character/Location/Organization/Artifact/Concept/MagicSystem/Event` se representan como `codexEntities.kind` (16 categorías) + `codexFacts`; `CharacterFact` = `codexFacts`; `Quote` = entrada de diario `type: 'quote'`; `Theory` = entrada `type: 'theory'` (tabla propia con evidencias en la Fase 3); `Map`/`MapMarker` = `maps`/`mapMarkers` (v2); `Event` = registro `kind: 'event'` con `chrono` (orden y fecha interna); `Flashcard` llegará en la Fase 3.
+
+### Historial de versiones del esquema
+- **v1** (0.1.0): esquema inicial.
+- **v2** (0.3.0): `maps`, `mapMarkers`, índice `refEntityId` en `codexFacts`. Migración automática sin transformar datos.
 
 ## Migraciones
 

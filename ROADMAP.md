@@ -3,7 +3,7 @@
 ## ✅ Fase 1 — Foundation (v0.1.0)
 Arquitectura, sistema de diseño y 7 temas, navegación responsive, dashboard, biblioteca completa, fichas, índice estructurado, progreso (capítulo/página/%/audio), sesiones básicas, diario, IndexedDB versionada, backup/importación/CSV/Markdown, PWA offline, GitHub Pages, pruebas, documentación. **Adelantado:** motor anti-spoilers completo, base del Living Codex, generador de prompts externo, estadísticas y objetivos básicos, búsqueda global.
 
-## Fase 2 — Living Codex
+## ✅ Fase 2 — Living Codex (v0.3.0)
 - Atlas interactivo (mapas del usuario, marcadores y rutas con `DiscoveryRef`, aviso si el mapa contiene información futura).
 - Cronología (orden interno vs. orden de descubrimiento).
 - Grafo de relaciones (biblioteca de grafos; solo nodos autorizados).

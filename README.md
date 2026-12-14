@@ -4,12 +4,13 @@
 
 Biblioteca personal de lectura: progreso por capítulo, diario, Living Codex con protección contra spoilers integrada en el modelo de datos y un compañero de IA que no revela lo que aún no has leído.
 
-**Estado actual: Fase 1 — Foundation (v0.2.0, nuevo sistema de diseño — ver [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)).** Ver [ROADMAP.md](ROADMAP.md).
+**Estado actual: Fase 2 — Living Codex (v0.3.0).** Diseño: [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md). Ver [ROADMAP.md](ROADMAP.md).
 
 ## Qué funciona hoy
 
 | Módulo | Estado |
 |---|---|
+| Buscador de portadas (Open Library / Google Books) | ✅ Implementado |
 | Dashboard (continuar leyendo, resumen real, acciones rápidas, actividad) | ✅ Implementado |
 | Biblioteca: alta manual, búsqueda en Open Library / Google Books (opcional), edición, duplicados, filtros, orden, vistas cuadrícula/lista/estantería, agrupar por saga | ✅ Implementado |
 | Ficha de libro + índice estructurado (prólogos, interludios, partes, epílogos; generar o pegar índice) | ✅ Implementado |
@@ -17,7 +18,8 @@ Biblioteca personal de lectura: progreso por capítulo, diario, Living Codex con
 | Sesiones de lectura (cronómetro, pausa, notas rápidas, cierre con confirmación) | ✅ Implementado (básico) |
 | Diario (9 tipos de entrada, etiquetas, favoritos, búsqueda, export Markdown) | ✅ Implementado |
 | Motor anti-spoilers (función central de autorización) | ✅ Implementado y probado |
-| Living Codex: registros, datos versionados por capítulo, relaciones | 🟡 Base funcional (la Fase 2 añade atlas, cronología y grafo) |
+| Living Codex: registros, datos versionados, enlaces, relaciones, personajes, universo por género | ✅ Implementado |
+| Atlas interactivo, cronología, grafo de relaciones, historial de descubrimientos | ✅ Implementado |
 | Compañero IA — modo externo (genera prompts sin spoilers para copiar) | 🟡 Implementado; sin IA integrada |
 | Estadísticas y objetivos (solo datos reales, sin demo) | 🟡 Básico |
 | Backup JSON versionado, importación validada (fusionar/reemplazar), CSV, export por libro | ✅ Implementado |

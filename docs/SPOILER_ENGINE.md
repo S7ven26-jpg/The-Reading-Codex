@@ -34,12 +34,22 @@ En orden; ante la duda, se bloquea:
 - **Títulos de capítulos futuros**: ocultos por defecto en el índice y en los selectores.
 - **Retroceso**: el contexto se recalcula desde el progreso; retroceder vuelve a ocultar sin borrar nada.
 
+## Fase 2: módulos que usan el motor
+
+- **Datos enlazados** (`refEntityId`): un dato «está en / miembro de / participante» solo se ve si el dato Y el registro enlazado están autorizados.
+- **Atlas** (`authorizedAtlas`): el mapa tiene su propia referencia; cada marcador también, y si representa un registro, ese registro debe estar autorizado. Los mapas con `mayRevealFuture` muestran un aviso antes de enseñar la imagen original (que puede llevar rotulados lugares futuros); los marcadores se pueden consultar igualmente.
+- **Rutas de personajes**: se construyen solo con datos «Está en» autorizados, en orden de descubrimiento.
+- **Cronología**: solo acontecimientos autorizados; los vínculos (participantes, lugares) pasan el mismo filtro.
+- **Grafo**: nodos y aristas autorizados (aristas con ambos extremos visibles).
+- **«Ver como en el capítulo…»** (`restrictContext`): crea un contexto más restrictivo; nunca puede desbloquear contenido.
+- **Página de un registro bloqueado**: mensaje genérico, sin nombre.
+
 ## Limitaciones conocidas
 
 - La protección actúa en el navegador. Cuando exista backend (Fase 4), los mismos controles se aplicarán en el servidor antes de enviar datos.
 - Las **entradas del diario** son tuyas y no se filtran.
 - Ningún modelo generativo garantiza ausencia total de spoilers: su conocimiento previo del libro no se puede filtrar. El prompt lo minimiza; la app lo advierte.
-- Las imágenes (retratos, mapas) se protegerán con la misma referencia en la Fase 2.
+- Las imágenes de mapas subidas por el usuario pueden contener texto futuro: la app avisa, pero no puede leer la imagen.
 
 ## Pruebas
 

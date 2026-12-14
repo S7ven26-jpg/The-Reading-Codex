@@ -1,7 +1,7 @@
 {
   "name": "the-reading-codex",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The Reading Codex — Cada libro abre un universo. Biblioteca personal de lectura asistida.",
   "type": "module",
   "scripts": {
